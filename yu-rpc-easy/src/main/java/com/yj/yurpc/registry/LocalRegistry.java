@@ -3,6 +3,9 @@ package com.yj.yurpc.registry;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 注册中心（存储服务相关信息）
+ */
 public class LocalRegistry {
     /**
      * 注册信息存储

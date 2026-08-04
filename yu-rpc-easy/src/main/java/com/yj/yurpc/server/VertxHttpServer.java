@@ -22,6 +22,7 @@ public class VertxHttpServer implements HttpServer {
 //                    .putHeader("content-type", "text/plain")
 //                    .end("Hello from Vert.x HTTP server!");
 //        });
+        //监听端口并处理请求
         server.requestHandler(new HttpServerHandler());
 
         // 启动 HTTP 服务器并监听指定端口

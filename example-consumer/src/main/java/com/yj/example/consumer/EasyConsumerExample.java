@@ -14,8 +14,8 @@ public class EasyConsumerExample {
         // todo 需要获取 UserService 的实现类对象
 //        UserService userService = null;
         //获取UserService对象
-        UserServiceProxy userService = new UserServiceProxy();
-//        UserService userService = ServiceProxyFactory.getProxy(UserService.class);
+//        UserServiceProxy userService = new UserServiceProxy();
+        UserService userService = ServiceProxyFactory.getProxy(UserService.class);
         User user = new User();
         user.setName("yj");
         // 调用

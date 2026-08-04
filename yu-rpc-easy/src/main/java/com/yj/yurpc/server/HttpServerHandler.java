@@ -45,6 +45,7 @@ public class HttpServerHandler implements Handler<HttpServerRequest> {
                 return;
             }
             try {
+                System.out.println("处理的请求：" + rpcRequest);
                 //获取要调用的服务实现类，通过反射调用
                 Class<?> implClass = LocalRegistry.get(rpcRequest.getServiceName());
                 Method method = implClass.getMethod(rpcRequest.getMethodName(), rpcRequest.getParameterTypes());
