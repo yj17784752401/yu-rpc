@@ -1,0 +1,2 @@
+jdk=com.yj.yurpc.serializer.JdkSerializer
+json=com.yj.yurpc.serializer.JsonSerializer

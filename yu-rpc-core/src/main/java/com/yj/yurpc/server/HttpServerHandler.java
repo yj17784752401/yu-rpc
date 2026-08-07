@@ -1,10 +1,12 @@
 package com.yj.yurpc.server;
 
+import com.yj.yurpc.RpcApplication;
 import com.yj.yurpc.model.RpcRequest;
 import com.yj.yurpc.model.RpcResponse;
 import com.yj.yurpc.registry.LocalRegistry;
 import com.yj.yurpc.serializer.JdkSerializer;
 import com.yj.yurpc.serializer.Serializer;
+import com.yj.yurpc.serializer.SerializerFactory;
 import io.vertx.core.Handler;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpServerRequest;
@@ -12,6 +14,7 @@ import io.vertx.core.http.HttpServerResponse;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
+import java.util.ServiceLoader;
 
 /**
  * Http 请求处理
@@ -21,7 +24,17 @@ public class HttpServerHandler implements Handler<HttpServerRequest> {
     @Override
     public void handle(HttpServerRequest request) {
         //指定序列化器
-        final Serializer serializer =new JdkSerializer();
+        //1、
+//        final Serializer serializer =new JdkSerializer();
+        //不在硬编码序列化器，而是通过SPI机制动态加载
+        //2、
+//        Serializer serializer = null;
+//        ServiceLoader<Serializer> serviceLoader = ServiceLoader.load(Serializer.class);
+//        for (Serializer service : serviceLoader) {
+//            serializer = service;
+//        }
+        //3、
+        Serializer serializer = SerializerFactory.getInstance(RpcApplication.getRpcConfig().getSerializer());
 
         //记录日志
         System.out.println("Received request:"+request.method()+" " + request.uri());
