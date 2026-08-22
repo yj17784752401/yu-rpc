@@ -27,13 +27,13 @@ public class HttpServerHandler implements Handler<HttpServerRequest> {
         //1、
 //        final Serializer serializer =new JdkSerializer();
         //不在硬编码序列化器，而是通过SPI机制动态加载
-        //2、
+        //2、通过系统内置的ServiceLoader.load动态加载实现类接口
 //        Serializer serializer = null;
 //        ServiceLoader<Serializer> serviceLoader = ServiceLoader.load(Serializer.class);
 //        for (Serializer service : serviceLoader) {
 //            serializer = service;
 //        }
-        //3、
+        //3、自定义动态加载实现类
         Serializer serializer = SerializerFactory.getInstance(RpcApplication.getRpcConfig().getSerializer());
 
         //记录日志

@@ -1,2 +1,4 @@
 jdk=com.yj.yurpc.serializer.JdkSerializer
 json=com.yj.yurpc.serializer.JsonSerializer
+kryo=com.yj.yurpc.serializer.KryoSerializer
+hessian=com.yj.yurpc.serializer.HessianSerializer

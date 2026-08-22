@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.util.*;
 
 /**
  * Mock服务代理（JDK动态代理）
@@ -53,6 +54,16 @@ public class MockServiceProxy implements InvocationHandler {
             } else if (type == void.class) {
                 return null;
             }
+        }
+        // 集合类型（如传入 List.class, Set.class, Map.class）
+        if (List.class.isAssignableFrom(type)) {
+            return Collections.emptyList();  // 或 new ArrayList<>()
+        }
+        if (Set.class.isAssignableFrom(type)) {
+            return Collections.emptySet();
+        }
+        if (Map.class.isAssignableFrom(type)) {
+            return Collections.emptyMap();
         }
         //对象类型
         return null;

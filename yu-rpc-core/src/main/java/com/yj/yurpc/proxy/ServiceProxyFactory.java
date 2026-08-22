@@ -26,6 +26,7 @@ public class ServiceProxyFactory {
                 new ServiceProxy());
     }
 
+    //mock代理(即服务提供者无法提供服务，返回特定值)
     public static <T> T getMockProxy(Class<T> serviceClass) {
         return (T) Proxy.newProxyInstance(
                 serviceClass.getClassLoader(),

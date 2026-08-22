@@ -38,7 +38,7 @@ public class RpcApplication {
 
 
     /**
-     * 获取配置
+     * 获取配置（懒加载，在需求获取配置时才加载）
      * @return
      */
     public static RpcConfig getRpcConfig(){

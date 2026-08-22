@@ -11,6 +11,7 @@ import com.yj.yurpc.server.VertxHttpServer;
 public class EasyProviderExample {
 
     public static void main(String[] args) {
+        //提供简易rpc服务
         // 注册服务
         LocalRegistry.register(UserService.class.getName(),UserServiceImpl.class);
         // 提供服务

@@ -5,7 +5,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.setting.dialect.Props;
 
 /**
- * 配置工具类
+ * 配置工具类,可以读取配置文件并将配置文件转换成Java对象
  */
 public class ConfigUtils {
 

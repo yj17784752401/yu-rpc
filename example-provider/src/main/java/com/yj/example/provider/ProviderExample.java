@@ -6,7 +6,7 @@ import com.yj.yurpc.registry.LocalRegistry;
 import com.yj.yurpc.server.VertxHttpServer;
 
 /**
- * 简易服务提供者示例
+ * 扩展后服务提供者示例
  */
 public class ProviderExample {
 

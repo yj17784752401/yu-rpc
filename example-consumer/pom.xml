@@ -16,6 +16,13 @@
             <artifactId>example-common</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>
+        <!--    简易版rpc        -->
+        <!--        <dependency>-->
+        <!--            <groupId>com.yj</groupId>-->
+        <!--            <artifactId>yu-rpc-easy</artifactId>-->
+        <!--            <version>1.0-SNAPSHOT</version>-->
+        <!--        </dependency>-->
+        <!-- 逐步完善rpc       -->
         <dependency>
             <groupId>com.yj</groupId>
             <artifactId>yu-rpc-core</artifactId>

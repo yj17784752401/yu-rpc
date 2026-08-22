@@ -5,13 +5,14 @@ import cn.hutool.http.HttpResponse;
 import com.yj.yurpc.model.RpcRequest;
 import com.yj.yurpc.model.RpcResponse;
 import com.yj.yurpc.serializer.JdkSerializer;
+import com.yj.yurpc.serializer.Serializer;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 
 /**
- * 服务代理 （JDK动态代理）
+ * 服务代理 （JDK动态代理）,当用户调用某个方法的时候，就会调用invoke方法
  */
 public class ServiceProxy implements InvocationHandler {
     /**
@@ -24,7 +25,6 @@ public class ServiceProxy implements InvocationHandler {
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         //指定序列化器
         JdkSerializer serializer = new JdkSerializer();
-
         //构造请求
         RpcRequest rpcRequest = RpcRequest.builder()
                 .serviceName(method.getDeclaringClass().getName())

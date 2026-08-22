@@ -3,7 +3,7 @@ package com.yj.yurpc.proxy;
 import java.lang.reflect.Proxy;
 
 /**
- * 服务代理工厂 （用于创建代理对象）
+ * 服务代理工厂 （用于创建代理对象）,根据指定类来创建动态代理类
  */
 public class ServiceProxyFactory {
     /**

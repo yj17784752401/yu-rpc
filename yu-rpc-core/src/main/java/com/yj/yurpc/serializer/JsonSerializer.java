@@ -41,11 +41,15 @@ public class JsonSerializer implements Serializer {
         Class<?>[] parameterTypes = rpcRequest.getParameterTypes();
         Object[] args = rpcRequest.getArgs();
 
+        if (args == null){
+            return type.cast(rpcRequest);
+        }
+
         //循环处理每个参数的类型
         for (int i = 0; i < parameterTypes.length; i++) {
             Class<?> clazz = parameterTypes[i];
             //如果类型不同，则重新处理一下类型
-            if (!clazz.isAssignableFrom(args[i].getClass())){
+            if (args[i] != null && !clazz.isAssignableFrom(args[i].getClass())){
                 byte[]  argBytes =  OBJECT_MAPPER.writeValueAsBytes(args[i]);
                 args[i] = OBJECT_MAPPER.readValue(argBytes,clazz);
             }
@@ -62,9 +66,24 @@ public class JsonSerializer implements Serializer {
      * @throws IOException
      */
     private <T> T handleResponse(RpcResponse rpcResponse, Class<T> type) throws IOException {
+        Object data = rpcResponse.getData();
+
+        //1.如果data为null，则直接返回
+        if (data == null){
+            return type.cast(rpcResponse);
+        }
+
+        //2.获取数据类型
+        Class<?> dataType = rpcResponse.getDataType();
+        if (dataType == null){
+            //如果dataType为null,从data判断
+            dataType = data.getClass();
+            rpcResponse.setDataType(dataType);
+        }
+        //3.处理类型转换
         //处理响应数据
         byte[] dataBytes = OBJECT_MAPPER.writeValueAsBytes(rpcResponse.getData());
-        rpcResponse.setData(OBJECT_MAPPER.readValue(dataBytes,rpcResponse.getDataType()));
+        rpcResponse.setData(OBJECT_MAPPER.readValue(dataBytes,dataType));
         return type.cast(rpcResponse);
     }
 }

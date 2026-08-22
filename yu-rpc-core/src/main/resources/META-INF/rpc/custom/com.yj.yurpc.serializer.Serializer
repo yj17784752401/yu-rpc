@@ -1,2 +1,0 @@
-kryo=com.yj.yurpc.serializer.KryoSerializer
-hessian=com.yj.yurpc.serializer.HessianSerializer

@@ -22,7 +22,7 @@ public class RpcConfig {
     /**
      * 服务主机名
      */
-    private String host="127.0.0.1";
+    private String host="localhost";
 
     /**
      * 服务端口
@@ -30,7 +30,7 @@ public class RpcConfig {
     private Integer serverPort=8080;
 
     /**
-     * 模拟调用
+     * 服务提供者未启动时，是否模拟调用
      */
     private boolean mock=false;
 

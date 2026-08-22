@@ -11,6 +11,7 @@ import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.http.HttpServerResponse;
 
 import java.io.IOException;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
 /**
@@ -41,15 +42,22 @@ public class HttpServerHandler implements Handler<HttpServerRequest> {
             //如果请求为null，直接返回
             if (rpcRequest == null) {
                 rpcResponse.setMessage("RpcRequest is null");
-                doRespanse(request,rpcResponse,serializer);
+                doResponse(request,rpcResponse,serializer);
                 return;
             }
             try {
-                System.out.println("处理的请求：" + rpcRequest);
+                System.out.println("处理消费者发起的请求：" + rpcRequest);
                 //获取要调用的服务实现类，通过反射调用
                 Class<?> implClass = LocalRegistry.get(rpcRequest.getServiceName());
                 Method method = implClass.getMethod(rpcRequest.getMethodName(), rpcRequest.getParameterTypes());
-                Object result = method.invoke(implClass.newInstance(), rpcRequest.getArgs());
+
+//                implClass.newInstance()在jdk9+过时
+//                Object result = method.invoke(implClass.newInstance(), rpcRequest.getArgs());
+                //改用下面的方法获取实现类实例
+                Constructor<?> constructor = implClass.getDeclaredConstructor();
+                constructor.setAccessible(true);
+                Object instance = constructor.newInstance();
+                Object result = method.invoke(instance, rpcRequest.getArgs());
                 //封装返回结果
                 rpcResponse.setData(result);
                 rpcResponse.setDataType(method.getReturnType());
@@ -60,10 +68,10 @@ public class HttpServerHandler implements Handler<HttpServerRequest> {
                 rpcResponse.setException(e);
             }
             //响应
-            doRespanse(request,rpcResponse,serializer);
+            doResponse(request,rpcResponse,serializer);
         });
     }
-    void doRespanse(HttpServerRequest request,RpcResponse rpcResponse,Serializer serializer){
+    void doResponse(HttpServerRequest request,RpcResponse rpcResponse,Serializer serializer){
         HttpServerResponse httpServerResponse = request.response()
                 .putHeader("content-type", "application/json");
         try {

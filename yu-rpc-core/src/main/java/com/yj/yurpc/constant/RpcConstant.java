@@ -1,7 +1,7 @@
 package com.yj.yurpc.constant;
 
 /**
- * RPC相关常量
+ * RPC相关常量  （定义读取配置文件的前缀）
  */
 public interface RpcConstant {
     /**

@@ -1,7 +1,7 @@
 package com.yj.yurpc.server;
 
 /**
- * HTTP 服务器接口
+ * 统一的HTTP 服务器接口（后续实现不同的web服务器可以实现这个方法）
  */
 public interface HttpServer {
 

@@ -19,24 +19,51 @@ public class KryoSerializer implements Serializer{
         Kryo kryo = new Kryo();
         //设置动态序列化和反序列化类，不提前注册所有类（可能有安全问题）
         kryo.setRegistrationRequired(false);
+        //关闭循环引用检测
+        kryo.setReferences(false);
         return kryo;
     });
 
     @Override
     public <T> byte[] serialize(T obj) throws IOException {
+        if (obj == null) {
+            throw new IOException("Cannot serialize null object");
+        }
+
         ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        Output output = new Output(byteArrayOutputStream);
-        KRYO_THREAD_LOCAL.get().writeClassAndObject(output, obj);
-        output.close();
-        return byteArrayOutputStream.toByteArray();
+        try(Output output = new Output(byteArrayOutputStream)) {
+            KRYO_THREAD_LOCAL.get().writeClassAndObject(output, obj);
+            output.flush();
+            return byteArrayOutputStream.toByteArray();
+        }
     }
 
     @Override
     public <T> T deserialize(byte[] bytes, Class<T> classType) throws IOException {
+        if (bytes == null || bytes.length == 0) {
+            throw new IOException("Cannot deserialize null or empty bytes");
+        }
+
         ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(bytes);
-        Input input = new Input(byteArrayInputStream);
-        T result = KRYO_THREAD_LOCAL.get().readObject(input, classType);
-        input.close();
-        return result;
+        try(Input input = new Input(byteArrayInputStream)) {
+            Object obj = KRYO_THREAD_LOCAL.get().readClassAndObject(input);
+
+            //类型检查和转换
+            if(obj == null) {
+                return null;
+            }
+
+            //使用classType进行类型检查
+            if(classType.isInstance(obj)) {
+                return classType.cast(obj);
+            }
+
+            //类型不匹配，尝试转换
+            if (obj != null && classType.isAssignableFrom(obj.getClass())) {
+                throw new IOException("Type mismatch: expected " + classType.getName()
+                        + ", got " + obj.getClass().getName());
+            }
+            return (T) obj;
+        }
     }
 }

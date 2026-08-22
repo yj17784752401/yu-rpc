@@ -92,7 +92,7 @@ public class SpiLoader {
      */
     public static Map<String,Class<?>> load(Class<?> loadClass) {
         log.info("开始加载类型：{} 的SPI",loadClass.getName());
-        //扫描路径,影虎自定义的SPI优先级高于系统SPI
+        //扫描路径,用户自定义的SPI优先级高于系统SPI
         HashMap<String, Class<?>> keyClassMap = new HashMap<>();
         for (String scanDir : SCAN_DIRS){
             List<URL> resources = ResourceUtil.getResources(scanDir + loadClass.getName());
