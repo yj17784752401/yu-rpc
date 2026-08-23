@@ -1,1 +1,2 @@
 etcd=com.yj.yurpc.registry.EtcdRegistry
+zookeeper=com.yj.yurpc.registry.ZooKeeperRegistry

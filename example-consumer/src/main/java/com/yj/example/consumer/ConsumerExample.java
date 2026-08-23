@@ -11,7 +11,7 @@ import com.yj.yurpc.utils.ConfigUtils;
  */
 public class ConsumerExample {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
         RpcConfig rpc = ConfigUtils.loadConfig(RpcConfig.class, "rpc");
         System.out.println(rpc);
         //获取代理
