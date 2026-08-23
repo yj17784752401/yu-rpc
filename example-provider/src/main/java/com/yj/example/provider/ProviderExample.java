@@ -2,7 +2,12 @@ package com.yj.example.provider;
 
 import com.yj.example.service.UserService;
 import com.yj.yurpc.RpcApplication;
+import com.yj.yurpc.config.RegistryConfig;
+import com.yj.yurpc.config.RpcConfig;
+import com.yj.yurpc.model.ServiceMetaInfo;
 import com.yj.yurpc.registry.LocalRegistry;
+import com.yj.yurpc.registry.Registry;
+import com.yj.yurpc.registry.RegistryFactory;
 import com.yj.yurpc.server.VertxHttpServer;
 
 /**
@@ -15,8 +20,22 @@ public class ProviderExample {
         RpcApplication.init();
 
         //注册服务
-        LocalRegistry.register(UserService.class.getName(), UserServiceImpl.class);
+        String serviceName = UserService.class.getName();
+        LocalRegistry.register(serviceName, UserServiceImpl.class);
 
+        //注册服务到注册中心
+        RpcConfig rpcConfig = RpcApplication.getRpcConfig();
+        RegistryConfig registryConfig = rpcConfig.getRegistryConfig();
+        Registry registry = RegistryFactory.getInstance(registryConfig.getRegistry());
+        ServiceMetaInfo serviceMetaInfo = new ServiceMetaInfo();
+        serviceMetaInfo.setServiceName(serviceName);
+        serviceMetaInfo.setServiceHost(rpcConfig.getHost());
+        serviceMetaInfo.setServicePort(rpcConfig.getServerPort());
+        try {
+            registry.register(serviceMetaInfo);
+        } catch (Exception e) {
+            throw new RuntimeException("服务注册失败", e);
+        }
         //启动web服务
         VertxHttpServer httpServer = new VertxHttpServer();
         httpServer.doStart(RpcApplication.getRpcConfig().getServerPort());
