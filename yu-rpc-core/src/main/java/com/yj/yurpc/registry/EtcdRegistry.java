@@ -55,7 +55,7 @@ public class EtcdRegistry implements Registry{
     @Override
     public List<ServiceMetaInfo> serviceDiscovery(String serviceKey) {
         // ✅ 修复：使用 ":" 作为分隔符
-        // serviceKey 格式：com.yj.example.service.UserService:1.0
+        // serviceKey 格式：com.yj.example.service.UserService:1.0.0
         //前缀搜索，结尾一定要加 ':'
         String searchPrefix = ETCD_ROOT_PATH + serviceKey + ":";
 
