@@ -9,6 +9,7 @@ import com.yj.yurpc.registry.LocalRegistry;
 import com.yj.yurpc.registry.Registry;
 import com.yj.yurpc.registry.RegistryFactory;
 import com.yj.yurpc.server.VertxHttpServer;
+import com.yj.yurpc.server.tcp.VertxTcpServer;
 
 /**
  * 扩展后服务提供者示例
@@ -36,8 +37,11 @@ public class ProviderExample {
         } catch (Exception e) {
             throw new RuntimeException("服务注册失败", e);
         }
-        //启动web服务
-        VertxHttpServer httpServer = new VertxHttpServer();
-        httpServer.doStart(RpcApplication.getRpcConfig().getServerPort());
+        //启动TCP服务
+        VertxTcpServer vertxTcpServer = new VertxTcpServer();
+        vertxTcpServer.doStart(8080);
+//        //启动web服务
+//        VertxHttpServer httpServer = new VertxHttpServer();
+//        httpServer.doStart(RpcApplication.getRpcConfig().getServerPort());
     }
 }

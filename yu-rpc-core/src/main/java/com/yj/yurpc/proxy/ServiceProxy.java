@@ -1,24 +1,33 @@
 package com.yj.yurpc.proxy;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.http.HttpRequest;
 import cn.hutool.http.HttpResponse;
 import com.yj.yurpc.RpcApplication;
 import com.yj.yurpc.config.RpcConfig;
+import com.yj.yurpc.constant.ProtocolConstant;
 import com.yj.yurpc.constant.RpcConstant;
 import com.yj.yurpc.model.RpcRequest;
 import com.yj.yurpc.model.RpcResponse;
 import com.yj.yurpc.model.ServiceMetaInfo;
+import com.yj.yurpc.protocol.*;
 import com.yj.yurpc.registry.Registry;
 import com.yj.yurpc.registry.RegistryFactory;
 import com.yj.yurpc.serializer.JdkSerializer;
 import com.yj.yurpc.serializer.Serializer;
 import com.yj.yurpc.serializer.SerializerFactory;
+import com.yj.yurpc.server.tcp.VertxTcpClient;
+import io.vertx.core.Vertx;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.net.NetClient;
+import io.vertx.core.net.NetSocket;
 
 import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * 服务代理 （JDK动态代理）
@@ -34,7 +43,7 @@ public class ServiceProxy implements InvocationHandler {
     public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
         //指定序列化器
 //        JdkSerializer serializer = new JdkSerializer();
-        Serializer serializer = SerializerFactory.getInstance(RpcApplication.getRpcConfig().getSerializer());
+        final Serializer serializer = SerializerFactory.getInstance(RpcApplication.getRpcConfig().getSerializer());
         //构造请求
         String serviceName = method.getDeclaringClass().getName();
         RpcRequest rpcRequest = RpcRequest.builder()
@@ -60,20 +69,25 @@ public class ServiceProxy implements InvocationHandler {
             //暂时先取第一个
             ServiceMetaInfo selectedServiceMetaInfo = serviceMetaInfoList.get(0);
 
-            //发送请求
-            //todo 注意这里的地址呗硬编码了（需要使用注册中心和服务发现机制解决）
-            try (HttpResponse httpResponse = HttpRequest.post(selectedServiceMetaInfo.getServiceAddress())
-                    .body(bodyBytes)
-                    .execute()) {
-                byte[] result = httpResponse.bodyBytes();
-                //反序列化
-                RpcResponse rpcResponse = serializer.deserialize(result, RpcResponse.class);
-                return rpcResponse.getData();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
+            //发送TCP请求
+            RpcResponse rpcResponse = VertxTcpClient.doRequest(rpcRequest, selectedServiceMetaInfo);
+            return rpcResponse.getData();
+        }catch (Exception e) {
+            throw new RuntimeException("调用失败");
         }
 
-        return null;
+//            //todo 注意这里的地址呗硬编码了（需要使用注册中心和服务发现机制解决）
+//            try (HttpResponse httpResponse = HttpRequest.post(selectedServiceMetaInfo.getServiceAddress())
+//                    .body(bodyBytes)
+//                    .execute()) {
+//                byte[] result = httpResponse.bodyBytes();
+//                //反序列化
+//                RpcResponse rpcResponse = serializer.deserialize(result, RpcResponse.class);
+//                return rpcResponse.getData();
+//            }
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
+
     }
 }
