@@ -8,6 +8,8 @@ import com.yj.yurpc.RpcApplication;
 import com.yj.yurpc.config.RpcConfig;
 import com.yj.yurpc.constant.ProtocolConstant;
 import com.yj.yurpc.constant.RpcConstant;
+import com.yj.yurpc.loadbalancer.LoadBalancer;
+import com.yj.yurpc.loadbalancer.LoadBalancerFactory;
 import com.yj.yurpc.model.RpcRequest;
 import com.yj.yurpc.model.RpcResponse;
 import com.yj.yurpc.model.ServiceMetaInfo;
@@ -26,7 +28,9 @@ import io.vertx.core.net.NetSocket;
 import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -67,8 +71,12 @@ public class ServiceProxy implements InvocationHandler {
                 throw new RuntimeException("暂无服务地址");
             }
             //暂时先取第一个
-            ServiceMetaInfo selectedServiceMetaInfo = serviceMetaInfoList.get(0);
-
+//            ServiceMetaInfo selectedServiceMetaInfo = serviceMetaInfoList.get(0);
+            //负载均衡
+            LoadBalancer loadBalancer = LoadBalancerFactory.getInstance(rpcConfig.getLoadBalancer());
+            Map<String, Object> requestParams = new HashMap<>();
+            requestParams.put("methodName", rpcRequest.getMethodName());
+            ServiceMetaInfo selectedServiceMetaInfo = loadBalancer.select(requestParams, serviceMetaInfoList);
             //发送TCP请求
             RpcResponse rpcResponse = VertxTcpClient.doRequest(rpcRequest, selectedServiceMetaInfo);
             return rpcResponse.getData();

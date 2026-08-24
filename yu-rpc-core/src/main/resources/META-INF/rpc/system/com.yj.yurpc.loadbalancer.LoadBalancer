@@ -1,0 +1,3 @@
+roundRobin=com.yj.yurpc.loadbalancer.RoundRobinLoadBalancer
+random=com.yj.yurpc.loadbalancer.RandomLoadBalancer
+consistentHash=com.yj.yurpc.loadbalancer.ConsistentHashLoadBalancer
