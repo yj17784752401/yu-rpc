@@ -83,7 +83,7 @@ public class EtcdRegistry implements Registry{
     public List<ServiceMetaInfo> serviceDiscovery(String serviceKey) {
         //优先从缓存获取服务
         List<ServiceMetaInfo> cachedServiceMetaInfoList = registryServiceCache.readCache();
-        System.out.println("当前缓存中的值" + cachedServiceMetaInfoList);
+//        System.out.println("当前缓存中的值" + cachedServiceMetaInfoList);
         if (cachedServiceMetaInfoList != null) {
             return cachedServiceMetaInfoList;
         }

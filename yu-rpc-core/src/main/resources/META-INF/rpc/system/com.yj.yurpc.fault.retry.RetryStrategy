@@ -1,0 +1,2 @@
+noRetry=com.yj.yurpc.fault.retry.NoRetryStrategy
+fixedIntervalRetry=com.yj.yurpc.fault.retry.FixedIntervalRetryStrategy
