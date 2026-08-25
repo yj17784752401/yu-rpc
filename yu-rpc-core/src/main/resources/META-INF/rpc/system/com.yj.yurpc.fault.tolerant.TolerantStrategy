@@ -1,0 +1,4 @@
+failBack=com.yj.yurpc.fault.tolerant.FailBackToLerantStrategy
+fastFail=com.yj.yurpc.fault.tolerant.FailFastTolerantStrategy
+failOver=com.yj.yurpc.fault.tolerant.FailOverTolerantStrategy
+failSafe=com.yj.yurpc.fault.tolerant.FailSafeTolerantStrategy

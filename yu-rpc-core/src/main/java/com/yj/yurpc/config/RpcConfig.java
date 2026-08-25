@@ -1,6 +1,7 @@
 package com.yj.yurpc.config;
 
 import com.yj.yurpc.fault.retry.RetryStrategyKeys;
+import com.yj.yurpc.fault.tolerant.TolerantStrategyKeys;
 import com.yj.yurpc.loadbalancer.LoadBalancerKeys;
 import com.yj.yurpc.serializer.SerializerKeys;
 import lombok.Data;
@@ -55,4 +56,9 @@ public class RpcConfig {
      * 重试策略
      */
     private String retryStrategy= RetryStrategyKeys.NO_RETRY;
+
+    /**
+     * 容错策略
+     */
+    private String tolerantStrategy= TolerantStrategyKeys.FAST_FAIL;
 }

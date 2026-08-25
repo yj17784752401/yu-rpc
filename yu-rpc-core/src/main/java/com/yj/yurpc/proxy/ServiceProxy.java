@@ -10,6 +10,8 @@ import com.yj.yurpc.constant.ProtocolConstant;
 import com.yj.yurpc.constant.RpcConstant;
 import com.yj.yurpc.fault.retry.RetryStrategy;
 import com.yj.yurpc.fault.retry.RetryStrategyFactory;
+import com.yj.yurpc.fault.tolerant.TolerantStrategy;
+import com.yj.yurpc.fault.tolerant.TolerantStrategyFactory;
 import com.yj.yurpc.loadbalancer.LoadBalancer;
 import com.yj.yurpc.loadbalancer.LoadBalancerFactory;
 import com.yj.yurpc.model.RpcRequest;
@@ -58,9 +60,9 @@ public class ServiceProxy implements InvocationHandler {
                 .parameterTypes(method.getParameterTypes())
                 .args(args)
                 .build();
-        try {
-            //序列化
-            byte[] bodyBytes = serializer.serialize(rpcRequest);
+//        try {
+//            //序列化
+//            byte[] bodyBytes = serializer.serialize(rpcRequest);
 
             //从注册中心获取服务提供者请求地址
             RpcConfig rpcConfig = RpcApplication.getRpcConfig();
@@ -82,15 +84,18 @@ public class ServiceProxy implements InvocationHandler {
             ServiceMetaInfo selectedServiceMetaInfo = loadBalancer.select(requestParams, serviceMetaInfoList);
             //发送TCP请求
             //使用重试机制
-            RetryStrategy retryStrategy = RetryStrategyFactory.getInstance(rpcConfig.getRetryStrategy());
-            RpcResponse rpcResponse = retryStrategy.doRetry(() -> 
+            RpcResponse rpcResponse;
+            try {
+                RetryStrategy retryStrategy = RetryStrategyFactory.getInstance(rpcConfig.getRetryStrategy());
+                rpcResponse = retryStrategy.doRetry(() ->
                 VertxTcpClient.doRequest(rpcRequest, selectedServiceMetaInfo)
             );
+            }catch (Exception e) {
+                //容错机制
+                TolerantStrategy tolerantStrategy = TolerantStrategyFactory.getInstance(rpcConfig.getTolerantStrategy());
+                 rpcResponse = tolerantStrategy.doTolerant(null, e);
+            }
             return rpcResponse.getData();
-        }catch (Exception e) {
-            throw new RuntimeException("调用失败");
-        }
-
 //            //todo 注意这里的地址呗硬编码了（需要使用注册中心和服务发现机制解决）
 //            try (HttpResponse httpResponse = HttpRequest.post(selectedServiceMetaInfo.getServiceAddress())
 //                    .body(bodyBytes)
