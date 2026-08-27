@@ -30,7 +30,7 @@ public class RpcConfig {
     /**
      * 服务端口
      */
-    private Integer serverPort=8080;
+    private Integer serverPort=8789;
 
     /**
      * 服务提供者未启动时，是否模拟调用

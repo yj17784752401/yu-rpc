@@ -2,14 +2,19 @@ package com.yj.example.provider;
 
 import com.yj.example.service.UserService;
 import com.yj.yurpc.RpcApplication;
+import com.yj.yurpc.bootstrap.ProviderBootstrap;
 import com.yj.yurpc.config.RegistryConfig;
 import com.yj.yurpc.config.RpcConfig;
 import com.yj.yurpc.model.ServiceMetaInfo;
+import com.yj.yurpc.model.ServiceRegisterInfo;
 import com.yj.yurpc.registry.LocalRegistry;
 import com.yj.yurpc.registry.Registry;
 import com.yj.yurpc.registry.RegistryFactory;
 import com.yj.yurpc.server.VertxHttpServer;
 import com.yj.yurpc.server.tcp.VertxTcpServer;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 扩展后服务提供者示例
@@ -43,5 +48,13 @@ public class ProviderExample {
 //        //启动web服务
 //        VertxHttpServer httpServer = new VertxHttpServer();
 //        httpServer.doStart(RpcApplication.getRpcConfig().getServerPort());
+
+        //使用启动机制启动RPC服务
+        //要注册的服务
+//        List<ServiceRegisterInfo> serviceRegisterInfoList = new ArrayList<>();
+//        ServiceRegisterInfo serviceRegisterInfo = new ServiceRegisterInfo(UserService.class.getName(), UserServiceImpl.class);
+//        serviceRegisterInfoList.add(serviceRegisterInfo);
+//        //服务提供者初始化
+//        ProviderBootstrap.init(serviceRegisterInfoList);
     }
 }
